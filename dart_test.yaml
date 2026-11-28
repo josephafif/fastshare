@@ -1,0 +1,4 @@
+tags:
+  # Ritar förhandsbilder av gränssnittet (test/goldens). Körs inte i CI
+  # eftersom typsnitt renderas olika på olika maskiner.
+  preview: {}
