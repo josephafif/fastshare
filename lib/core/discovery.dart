@@ -16,10 +16,18 @@ class DiscoveryEvent {
 /// skriva in några IP-adresser. Enheterna ropar ut "här är jag" med små
 /// UDP-meddelanden (multicast och broadcast).
 class Discovery {
-  Discovery({required this.selfInfo, this.port = kDiscoveryPort});
+  Discovery({
+    required this.selfInfo,
+    this.port = kDiscoveryPort,
+    this.passive = false,
+  });
 
   final DeviceInfo Function() selfInfo;
   final int port;
+
+  /// En passiv instans (delningsarket på Android) letar efter andra men tar
+  /// inte emot något själv, så andra ska inte visa den som mottagare.
+  final bool passive;
 
   final _events = StreamController<DiscoveryEvent>.broadcast();
   Stream<DiscoveryEvent> get events => _events.stream;
@@ -115,6 +123,7 @@ class Discovery {
       ...selfInfo().toJson(),
       if (query) 'query': true,
       if (bye) 'bye': true,
+      if (passive) 'passive': true,
     }));
     final group = InternetAddress(kMulticastGroup);
     final targets = <InternetAddress>{
@@ -144,7 +153,10 @@ class Discovery {
   void announceTo(String address) {
     final socket = _socket;
     if (socket == null) return;
-    final data = utf8.encode(jsonEncode(selfInfo().toJson()));
+    final data = utf8.encode(jsonEncode({
+      ...selfInfo().toJson(),
+      if (passive) 'passive': true,
+    }));
     try {
       _send(socket, data, InternetAddress(address));
     } catch (_) {}
@@ -178,7 +190,9 @@ class Discovery {
     if (info == null || info.id == selfInfo().id) return;
     final map = json as Map;
     final address = dg.address.address;
-    _events.add(DiscoveryEvent(info, address, bye: map['bye'] == true));
+    if (map['passive'] != true) {
+      _events.add(DiscoveryEvent(info, address, bye: map['bye'] == true));
+    }
     if (map['query'] == true) {
       // Svara, men inte oftare än en gång per sekund och avsändare.
       final now = DateTime.now();

@@ -147,7 +147,8 @@ class _HomePageState extends State<HomePage> {
         .where((e) => e.kind == ItemKind.file && e.status == TransferStatus.done)
         .toList();
     final texts = t.entries.where((e) => e.kind == ItemKind.text).toList();
-    if (files.length == 1 && texts.isEmpty) {
+    final incoming = t.direction == TransferDirection.incoming;
+    if (incoming && files.length == 1 && texts.isEmpty) {
       final ok = await app.platform.openEntry(files.first);
       if (!ok && mounted) showMessage(context, 'Filen kunde inte öppnas');
       return;

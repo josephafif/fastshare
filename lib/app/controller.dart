@@ -88,7 +88,7 @@ class AppController extends Notifier implements ServerDelegate {
     _sink = platform.receiveSink(settings);
 
     client = ShareClient(selfInfo: () => selfInfo, trust: trust);
-    discovery = Discovery(selfInfo: () => selfInfo);
+    discovery = Discovery(selfInfo: () => selfInfo, passive: !receive);
     peers = PeerRegistry(trust: trust, discovery: discovery, selfId: identity.id);
     peers.addListener(notifyListeners);
     trust.addListener(notifyListeners);
@@ -125,7 +125,7 @@ class AppController extends Notifier implements ServerDelegate {
   /// Stänger av nätverket (t.ex. när Android-appen stängs).
   Future<void> stop() async {
     peers.stop();
-    await discovery.stop();
+    await discovery.stop(sayBye: receive);
     await _server?.stop();
     _server = null;
     await platform.releaseNetwork();
