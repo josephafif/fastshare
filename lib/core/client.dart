@@ -174,7 +174,7 @@ class ShareClient {
       offerReq.write(jsonEncode({
         'transfer': transfer.id,
         'sender': selfInfo().toJson(),
-        if (token != null) 'token': token,
+        'token': ?token,
         'items': transfer.entries
             .map((e) => OfferItem(
                   id: e.id,

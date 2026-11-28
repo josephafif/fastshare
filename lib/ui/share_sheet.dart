@@ -358,7 +358,7 @@ class _PeerBubble extends StatelessWidget {
     final p = context.palette;
     final theme = Theme.of(context);
     final t = transfer;
-    final child = (BuildContext context) {
+    Widget child(BuildContext context) {
       String status;
       double? progress;
       var done = false;
@@ -424,7 +424,8 @@ class _PeerBubble extends StatelessWidget {
           ],
         ),
       );
-    };
+    }
+
     return InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: onTap,

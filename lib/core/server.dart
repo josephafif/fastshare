@@ -322,7 +322,7 @@ class ShareServer {
     return _json(req, 200, {
       'session': id,
       'receiver': delegate.selfInfo.toJson(),
-      if (newToken != null) 'token': newToken,
+      'token': ?newToken,
     });
   }
 
